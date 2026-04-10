@@ -1,0 +1,154 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <!-- LEFT PANEL: Controls -->
+    <aside class="panel panel-controls">
+        <div class="panel-header">
+            <span class="panel-icon">⬡</span> CONTROL
+        </div>
+        <div class="panel-body">
+            <div class="ctrl-group">
+                <label class="ctrl-label">NEURAL LINK</label>
+                <input type="text" id="modelInput" class="ctrl-input" placeholder="anthropic/claude-sonnet-4" spellcheck="false" />
+                <div class="ctrl-hint">OpenRouter model ID</div>
+            </div>
+            <div class="ctrl-group">
+                <label class="ctrl-label">LIFESPAN</label>
+                <div class="ctrl-row">
+                    <input type="range" id="turnsRange" min="5" max="1000" value="30" class="ctrl-range" />
+                    <span id="turnsDisplay" class="ctrl-range-val">30</span>
+                </div>
+            </div>
+
+            <button class="btn-wake" id="btnStart" onclick="startTed()">
+                <span class="btn-wake-icon">⏻</span>
+                <span>WAKE TED</span>
+            </button>
+
+            <div class="ctrl-actions">
+                <button class="btn-ctrl btn-pause" id="btnPause" onclick="pauseTed()" disabled>
+                    ⏸ PAUSE
+                </button>
+                <button class="btn-ctrl btn-kill" id="btnStop" onclick="stopTed()" disabled>
+                    ⏻ KILL
+                </button>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Stats -->
+            <div class="stats-block">
+                <div class="stat-row">
+                    <span class="stat-label">STATUS</span>
+                    <span class="stat-val" id="panelStatus">IDLE</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">CYCLE</span>
+                    <span class="stat-val" id="panelTurn">0 / 30</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">ACTIONS</span>
+                    <span class="stat-val" id="panelActions">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">THOUGHTS</span>
+                    <span class="stat-val" id="panelThoughts">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">ERRORS</span>
+                    <span class="stat-val stat-err" id="panelErrors">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">TOKENS</span>
+                    <span class="stat-val" id="panelTokens">0</span>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Progress bar -->
+            <div class="progress-block">
+                <div class="progress-label">LIFECYCLE</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                </div>
+                <div class="progress-pct" id="progressPct">0%</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CENTER: Live Feed -->
+    <main class="panel panel-feed">
+        <div class="panel-header">
+            <span class="panel-icon">◉</span> LIVE FEED
+            <div class="feed-controls">
+                <button class="feed-btn" onclick="filterLogs('')" id="filterAll">ALL</button>
+                <button class="feed-btn" onclick="filterLogs('thought')">MIND</button>
+                <button class="feed-btn" onclick="filterLogs('action')">CMD</button>
+                <button class="feed-btn" onclick="filterLogs('result')">OUT</button>
+                <button class="feed-btn" onclick="filterLogs('error')">ERR</button>
+                <span class="feed-sep">│</span>
+                <button class="feed-btn" onclick="toggleAutoScroll()" id="btnAutoScroll">⇩ AUTO</button>
+            </div>
+        </div>
+        <div class="feed-container" id="logContainer">
+            <!-- Boot screen -->
+            <div class="boot-screen" id="bootScreen">
+                <pre class="boot-ascii">
+ ▄▄▄█████▓▓█████ ▓█████▄
+ ▓  ██▒ ▓▒▓█   ▀ ▒██▀ ██▌
+ ▒ ▓██░ ▒░▒███   ░██   █▌
+ ░ ▓██▓ ░ ▒▓█  ▄ ░▓█▄   ▌
+   ▒██▒ ░ ░▒████▒░▒████▓
+   ▒ ░░  ░░ ▒░ ░ ▒▒▓  ▒
+     ░    ░ ░  ░ ░ ▒  ▒
+   ░        ░    ░ ░  ░
+            ░  ░   ░
+</pre>
+                <div class="boot-text">
+                    <p class="boot-title">THE EXPERIMENTAL DAEMON</p>
+                    <p class="boot-sub">Autonomous Agent Framework v2.0</p>
+                    <p class="boot-sub dim">Configure neural link. Set lifespan. Wake TED.</p>
+                </div>
+                <div class="boot-keys">
+                    <span class="boot-key ok" id="keyOR">OPENROUTER ✓</span>
+                    <span class="boot-key ok" id="keyE2B">E2B ✓</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- RIGHT PANEL: Mind -->
+    <aside class="panel panel-mind">
+        <div class="panel-header">
+            <span class="panel-icon">◎</span> TED'S MIND
+        </div>
+        <div class="panel-body">
+            <div class="mind-section">
+                <div class="mind-label">LATEST THOUGHT</div>
+                <div class="mind-content" id="mindThought">Waiting for consciousness...</div>
+            </div>
+            <div class="divider"></div>
+            <div class="mind-section">
+                <div class="mind-label">LAST COMMAND</div>
+                <div class="mind-content mind-code" id="mindCommand">—</div>
+            </div>
+            <div class="divider"></div>
+            <div class="mind-section">
+                <div class="mind-label">LAST OUTPUT</div>
+                <div class="mind-content mind-output" id="mindOutput">—</div>
+            </div>
+            <div class="divider"></div>
+            <div class="mind-section">
+                <div class="mind-label">ACTIVITY</div>
+                <div class="activity-graph" id="activityGraph"></div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

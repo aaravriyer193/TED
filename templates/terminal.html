@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="terminal-page">
+    <div class="term-header">
+        <div class="term-title">
+            <span class="term-prompt">root@ted-sandbox</span>:<span class="term-path">~</span>#
+            <span class="term-cursor">█</span>
+        </div>
+        <div class="term-controls">
+            <button class="term-btn" onclick="termClear()">CLEAR</button>
+            <button class="term-btn" onclick="termToggleWrap()">WRAP</button>
+            <button class="term-btn" id="termAutoBtn" onclick="termToggleAuto()">⇩ AUTO</button>
+        </div>
+    </div>
+    <div class="term-body" id="termBody">
+        <div class="term-welcome">
+            <span class="t-cyan">TED Terminal v2.0</span>
+            <span class="t-dim">Showing raw command I/O from the sandbox</span>
+            <span class="t-dim">Wake TED from the Dashboard to see output here</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/terminal.js"></script>
+{% endblock %}

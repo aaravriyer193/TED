@@ -25,6 +25,23 @@ function exportSession(){fetch('/api/export').then(r=>r.json()).then(d=>{const b
 function updateSpark(){const el=document.getElementById('spark');if(!el)return;const r=sparkData.slice(-30);el.innerHTML='';for(let i=0;i<30;i++){const bar=document.createElement('div');bar.className='spark-bar';bar.style.height=(r[i]?'60%':'4%');bar.style.opacity=r[i]?'.6':'.15';el.appendChild(bar)}}
 TED.onLogs=function(logs,data){const feed=document.getElementById('feed');const boot=document.getElementById('bootScreen');if(boot)boot.style.display='none';logs.forEach(e=>{feed.appendChild(mkEntry(e));if(e.type==='action')sparkData.push(1);if(e.type==='thought'){const el=document.getElementById('mindThought');if(el)el.textContent=e.content.slice(0,400)}if(e.type==='action'){const el=document.getElementById('mindCmd');if(el)el.textContent=e.content.slice(0,250)}if(e.type==='result'){const el=document.getElementById('mindOut');if(el)el.textContent=e.content.slice(0,250)}});if(TED.autoScroll)feed.scrollTop=feed.scrollHeight;updateSpark()};
 TED.onData=function(d){const $=i=>document.getElementById(i);if($('stStatus'))$('stStatus').textContent=(d.status||'idle').toUpperCase();if($('stCycle'))$('stCycle').textContent=`${d.turn}/${d.max_turns}`;if($('stActions'))$('stActions').textContent=d.action_count||0;if($('stThoughts'))$('stThoughts').textContent=d.thought_count||0;if($('stErrors'))$('stErrors').textContent=d.error_count||0;if($('stCost'))$('stCost').textContent='$'+(d.cost_estimate||0).toFixed(4);const pct=d.max_turns>0?Math.round((d.turn/d.max_turns)*100):0;if($('progFill'))$('progFill').style.width=pct+'%';if($('progPct'))$('progPct').textContent=pct+'%'};
-TED.onEnd=function(){document.getElementById('btnWake').disabled=false;document.getElementById('btnPause').disabled=true;document.getElementById('btnKill').disabled=true};
+TED.onEnd=function(data){
+    document.getElementById('btnWake').disabled=false;
+    document.getElementById('btnPause').disabled=true;
+    document.getElementById('btnKill').disabled=true;
+    // Save diary and memory to localStorage when session ends
+    fetch('/api/status').then(r=>r.json()).then(d=>{
+        if(d.diary){
+            // Save diary to local diary history
+            const diaries=TStore.get('diary_history',[]);
+            diaries.unshift({serial:d.serial,diary:d.diary,model:d.model,preset:d.preset_name,date:d.started_at,cost:d.cost_estimate});
+            if(diaries.length>50)diaries.length=50; // keep last 50
+            TStore.set('diary_history',diaries);
+        }
+        if(d.memory){
+            TStore.set('ted_memory',d.memory);
+        }
+    }).catch(()=>{});
+};
 TED.onResume=function(){const bs=document.getElementById('bootScreen');if(bs)bs.style.display='none';document.getElementById('btnWake').disabled=true;document.getElementById('btnPause').disabled=false;document.getElementById('btnKill').disabled=false};
 updateSpark();

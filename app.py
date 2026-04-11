@@ -106,8 +106,8 @@ def generate_memory(client):
 def run_ted(openrouter_key, e2b_key, integrations=None):
     try:
         ted.status="running"; ted.started_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S"); ted.openrouter_key=openrouter_key
-        if not openrouter_key: log("error","OpenRouter API key missing."); ted.status="error"; return
-        if not e2b_key: log("error","E2B API key missing."); ted.status="error"; return
+        if not openrouter_key: log("error","OpenRouter API key missing."); ted.status="error"; ted.running=False; return
+        if not e2b_key: log("error","E2B API key missing."); ted.status="error"; ted.running=False; return
 
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=openrouter_key)
         log("system",f"[BOOT] TED-{ted.serial} v4.0 initializing...")
@@ -236,7 +236,8 @@ def run_ted(openrouter_key, e2b_key, integrations=None):
             log("system",f"[SHUTDOWN] Sandbox destroyed.")
         if ted.stop_flag: log("system",f"[KILL] TED-{ted.serial} terminated."); ted.status="stopped"
         else: log("system",f"[END] TED-{ted.serial} lived {ted.turn} cycles. Cost: ${ted.cost_estimate:.4f}"); ted.status="finished"
-    except Exception as e: log("error",f"Fatal: {e}"); traceback.print_exc(); ted.status="error"
+        ted.running=False
+    except Exception as e: log("error",f"Fatal: {e}"); traceback.print_exc(); ted.status="error"; ted.running=False
 
 # ══════ ROUTES ══════
 @app.route("/")

@@ -1,55 +1,129 @@
+
 {% extends "base.html" %}
 {% block content %}
 <div class="page-scroll">
     <div class="page-center" style="max-width:700px">
         <h2 class="page-h"><i class="ph ph-book-open-text"></i> TED's Diary</h2>
-        <p class="page-sub">Reflections from TED at the end of each session.</p>
+        <p class="page-sub">Reflections from TED at the end of each session. Stored on your device.</p>
 
-        <div class="diary-current" id="diarySection">
-            <div class="diary-card" id="diaryCard" style="display:none">
+        <!-- Current session diary (live from server) -->
+        <div id="liveDiary" style="display:none">
+            <div class="diary-card">
                 <div class="diary-hd"><i class="ph ph-pencil-line"></i> Current Session — <span id="diarySerial">TED-????</span></div>
-                <div class="diary-body" id="diaryBody">No diary yet. TED writes this at the end of a session.</div>
+                <div class="diary-body" id="diaryBody"></div>
             </div>
+            <div class="sep"></div>
         </div>
 
-        <div class="sep" style="margin:32px 0"></div>
+        <!-- Past diaries from localStorage -->
+        <h3 class="page-h" style="font-size:16px"><i class="ph ph-clock-counter-clockwise"></i> Past Entries</h3>
+        <div id="diaryHistory">
+            <div class="dim" style="text-align:center;padding:24px;font-size:12px">No diary entries yet. TED writes these when a session ends.</div>
+        </div>
 
-        <h3 class="page-h" style="font-size:18px"><i class="ph ph-brain"></i> TED Memory</h3>
-        <p class="page-sub">Messages passed between TED instances across sessions.</p>
+        <div class="sep" style="margin:28px 0"></div>
+
+        <h3 class="page-h" style="font-size:16px"><i class="ph ph-brain"></i> TED Memory</h3>
+        <p class="page-sub">The last message TED left for its next instance.</p>
         <div class="memory-card">
-            <div class="memory-body" id="memoryBody"><em class="dim">No memory yet. TED writes this when it dies, for the next TED to read.</em></div>
+            <div class="memory-body" id="memoryBody"><em class="dim">No memory yet.</em></div>
         </div>
         <div style="display:flex;gap:8px;margin-top:12px">
             <button class="btn-sec" onclick="clearMemory()"><i class="ph ph-trash"></i> Clear Memory</button>
-            <button class="btn-sec" onclick="toggleMemoryEnabled()" id="memToggleBtn"><i class="ph ph-pause"></i> Disable</button>
+            <button class="btn-sec" id="memToggleBtn" onclick="toggleMemoryEnabled()"><i class="ph ph-pause"></i> Disable</button>
         </div>
+
+        <div class="sep" style="margin:28px 0"></div>
+        <button class="btn-sec btn-danger" onclick="clearDiaries()"><i class="ph ph-trash"></i> Clear All Diary Entries</button>
     </div>
 </div>
 {% endblock %}
 {% block scripts %}
 <script>
-// Load diary from current session
-async function loadDiary() {
+// ── Live diary from current server session ──
+async function loadLiveDiary() {
     try {
         const r = await fetch('/api/status');
         const d = await r.json();
         if (d.diary) {
-            document.getElementById('diaryCard').style.display = '';
+            document.getElementById('liveDiary').style.display = '';
             document.getElementById('diarySerial').textContent = 'TED-' + d.serial;
             document.getElementById('diaryBody').textContent = d.diary;
         }
     } catch(e) {}
 }
+
+// ── Past diaries from localStorage ──
+function renderDiaryHistory() {
+    const diaries = TStore.get('diary_history', []);
+    const el = document.getElementById('diaryHistory');
+
+    if (!diaries.length) {
+        el.innerHTML = '<div class="dim" style="text-align:center;padding:24px;font-size:12px">No diary entries yet. TED writes these when a session ends.</div>';
+        return;
+    }
+
+    el.innerHTML = '';
+    diaries.forEach((d, i) => {
+        const card = document.createElement('div');
+        card.className = 'diary-card';
+        card.style.marginBottom = '12px';
+        card.innerHTML =
+            '<div class="diary-hd">' +
+                '<i class="ph ph-pencil-line"></i> TED-' + TED.esc(d.serial || '????') +
+                '<span style="margin-left:auto;font-size:10px;color:var(--text3)">' + TED.esc(d.date || '') + '</span>' +
+            '</div>' +
+            '<div style="font-size:10px;color:var(--text3);margin-bottom:8px">' +
+                TED.esc(d.model || '') + ' · ' + TED.esc(d.preset || 'Free Agent') +
+                (d.cost ? ' · $' + d.cost.toFixed(4) : '') +
+            '</div>' +
+            '<div class="diary-body">' + TED.esc(d.diary || '') + '</div>' +
+            '<button class="btn-sec btn-danger" style="margin-top:8px;font-size:9px;padding:4px 10px" onclick="deleteDiary(' + i + ')"><i class="ph ph-trash"></i></button>';
+        el.appendChild(card);
+    });
+}
+
+function deleteDiary(i) {
+    const diaries = TStore.get('diary_history', []);
+    diaries.splice(i, 1);
+    TStore.set('diary_history', diaries);
+    renderDiaryHistory();
+}
+
+function clearDiaries() {
+    if (!confirm('Delete all diary entries?')) return;
+    TStore.del('diary_history');
+    renderDiaryHistory();
+}
+
+// ── Memory ──
 function loadMemory() {
     const mem = TStore.get('ted_memory', '');
-    document.getElementById('memoryBody').innerHTML = mem ? TED.esc(mem) : '<em class="dim">No memory yet.</em>';
+    document.getElementById('memoryBody').innerHTML = mem
+        ? '<div style="white-space:pre-wrap">' + TED.esc(mem) + '</div>'
+        : '<em class="dim">No memory yet.</em>';
     const enabled = TStore.get('memory_enabled', true);
-    document.getElementById('memToggleBtn').innerHTML = enabled ? '<i class="ph ph-pause"></i> Disable' : '<i class="ph ph-play"></i> Enable';
+    document.getElementById('memToggleBtn').innerHTML = enabled
+        ? '<i class="ph ph-pause"></i> Disable'
+        : '<i class="ph ph-play"></i> Enable';
 }
-function clearMemory() { if(confirm('Clear TED memory?')) { TStore.del('ted_memory'); loadMemory(); } }
-function toggleMemoryEnabled() { const c = TStore.get('memory_enabled',true); TStore.set('memory_enabled',!c); loadMemory(); }
-loadDiary(); loadMemory();
-// Poll for diary updates
-setInterval(loadDiary, 5000);
+
+function clearMemory() {
+    if (confirm('Clear TED memory?')) { TStore.del('ted_memory'); loadMemory(); }
+}
+
+function toggleMemoryEnabled() {
+    const c = TStore.get('memory_enabled', true);
+    TStore.set('memory_enabled', !c);
+    loadMemory();
+}
+
+// Init
+loadLiveDiary();
+renderDiaryHistory();
+loadMemory();
+
+// Poll for live diary updates
+setInterval(loadLiveDiary, 5000);
 </script>
 {% endblock %}

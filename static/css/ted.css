@@ -114,7 +114,7 @@ body{background:var(--void);color:var(--text);font-family:var(--mono);font-size:
 
 /* ═══ DASHBOARD ═══ */
 .dash{display:grid;grid-template-columns:270px 1fr 280px;height:calc(100vh - 48px)}
-.pane{display:flex;flex-direction:column;border-right:1px solid var(--bdr)}.pane:last-child{border-right:none}
+.pane{display:flex;flex-direction:column;border-right:1px solid var(--bdr);overflow:hidden}.pane:last-child{border-right:none}
 .pane-hd{padding:11px 14px;font-size:11px;letter-spacing:1px;color:var(--text2);border-bottom:1px solid var(--bdr);background:var(--bg);display:flex;align-items:center;gap:7px;flex-shrink:0}
 .pane-hd i{font-size:15px;color:var(--blue)}
 .pane-bd{flex:1;overflow-y:auto;padding:14px;background:var(--bg2)}
@@ -197,14 +197,14 @@ body{background:var(--void);color:var(--text);font-family:var(--mono);font-size:
 
 /* ═══ FILES ═══ */
 .files-page{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 48px)}
-.files-side{display:flex;flex-direction:column;border-right:1px solid var(--bdr);background:var(--bg2)}
+.files-side{display:flex;flex-direction:column;border-right:1px solid var(--bdr);background:var(--bg2);overflow:hidden}
 .files-tree{flex:1;overflow-y:auto;padding:8px}
 .files-empty{color:var(--text3);font-size:12px;text-align:center;padding:40px 16px;line-height:2;display:flex;flex-direction:column;align-items:center;gap:8px}
 .files-acts{padding:8px;border-top:1px solid var(--bdr)}
 .file-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:4px;cursor:pointer;font-size:11px;color:var(--text2);transition:all .12s;border:1px solid transparent}
 .file-item:hover{background:var(--bg3);color:var(--text);border-color:var(--bdr)}.file-icon{font-size:14px;flex-shrink:0}
 .file-path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:10px}
-.files-prev{display:flex;flex-direction:column;background:var(--void)}
+.files-prev{display:flex;flex-direction:column;background:var(--void);overflow:hidden}
 .prev-path{font-family:var(--mono);font-size:10px;color:var(--blue-b);margin-left:8px}
 .prev-content{flex:1;overflow:auto;padding:16px;font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:0}
 

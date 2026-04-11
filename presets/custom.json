@@ -1,11 +1,1 @@
-{
-  "id": "custom",
-  "name": "Custom",
-  "icon": "📝",
-  "description": "Blank slate. Write your own system prompt.",
-  "system_prompt": "",
-  "suggested_model": "anthropic/claude-sonnet-4",
-  "suggested_turns": 30,
-  "danger_mode": false,
-  "tags": ["custom"]
-}
+{"id":"custom","name":"Custom","icon":"📝","description":"Blank slate.","system_prompt":"","suggested_model":"anthropic/claude-sonnet-4","suggested_turns":30,"danger_mode":false,"tags":["custom"]}

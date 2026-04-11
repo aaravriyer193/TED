@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="settings-page">
+    <div class="settings-col">
+        <h2 class="settings-h">⚡ YOUR KEYS</h2>
+        <p class="settings-note">Stored in your browser only. Never sent to any server for storage.</p>
+
+        <div class="field">
+            <label class="field-label">OPENROUTER API KEY</label>
+            <div class="key-row">
+                <input type="password" id="setORKey" class="field-input" placeholder="sk-or-v1-..." spellcheck="false">
+                <button class="key-eye" onclick="toggleVis('setORKey')">👁</button>
+            </div>
+            <div class="field-hint">Free credits on signup → <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a></div>
+        </div>
+
+        <div class="field">
+            <label class="field-label">E2B API KEY</label>
+            <div class="key-row">
+                <input type="password" id="setE2BKey" class="field-input" placeholder="e2b_..." spellcheck="false">
+                <button class="key-eye" onclick="toggleVis('setE2BKey')">👁</button>
+            </div>
+            <div class="field-hint">100 hrs/month free → <a href="https://e2b.dev/dashboard" target="_blank">e2b.dev</a></div>
+        </div>
+
+        <button class="btn-save" onclick="saveKeys()">💾 SAVE KEYS</button>
+        <div id="keySaved" class="save-confirm" style="display:none">✅ Saved to your device</div>
+
+        <div class="sep"></div>
+
+        <h2 class="settings-h">🎨 THEME</h2>
+        <div class="theme-picker">
+            <button class="theme-btn theme-blue active" onclick="setTheme('')" data-theme="">● BLUE</button>
+            <button class="theme-btn theme-green" onclick="setTheme('matrix')" data-theme="matrix">● MATRIX</button>
+            <button class="theme-btn theme-amber" onclick="setTheme('amber')" data-theme="amber">● AMBER</button>
+            <button class="theme-btn theme-red" onclick="setTheme('blood')" data-theme="blood">● BLOOD</button>
+            <button class="theme-btn theme-purple" onclick="setTheme('phantom')" data-theme="phantom">● PHANTOM</button>
+        </div>
+
+        <div class="sep"></div>
+
+        <h2 class="settings-h">🧠 TED MEMORY</h2>
+        <p class="settings-note">Messages from past TED instances, loaded into the next session.</p>
+        <div class="memory-viewer">
+            <div class="memory-content" id="memoryContent"><span class="memory-empty">No memory yet. TED writes memory at end of each session.</span></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn-export" onclick="clearMemory()" style="flex:1">🗑️ Clear Memory</button>
+            <button class="btn-export" onclick="toggleMemory()" style="flex:1" id="memToggle">⏸ Disable</button>
+        </div>
+
+        <div class="sep"></div>
+
+        <h2 class="settings-h">🔌 INTEGRATIONS</h2>
+        <p class="settings-note">Env vars injected into TED's sandbox at boot.</p>
+
+        <div id="integrationsList"></div>
+
+        <div class="integ-add">
+            <select id="integTemplate" class="field-select integ-select">
+                <option value="">+ Add integration...</option>
+                <optgroup label="Code & Deploy">
+                    <option value="GITHUB_TOKEN">GitHub PAT</option>
+                    <option value="GITLAB_TOKEN">GitLab Token</option>
+                    <option value="VERCEL_TOKEN">Vercel Token</option>
+                    <option value="NETLIFY_AUTH_TOKEN">Netlify Token</option>
+                    <option value="HF_TOKEN">HuggingFace Token</option>
+                    <option value="NPM_TOKEN">NPM Token</option>
+                    <option value="PYPI_TOKEN">PyPI Token</option>
+                </optgroup>
+                <optgroup label="Communication">
+                    <option value="SLACK_WEBHOOK_URL">Slack Webhook</option>
+                    <option value="DISCORD_WEBHOOK_URL">Discord Webhook</option>
+                    <option value="TELEGRAM_BOT_TOKEN">Telegram Bot Token</option>
+                    <option value="SENDGRID_API_KEY">SendGrid (Email)</option>
+                    <option value="TWILIO_AUTH_TOKEN">Twilio (SMS)</option>
+                </optgroup>
+                <optgroup label="Data & Storage">
+                    <option value="SUPABASE_URL">Supabase URL</option>
+                    <option value="SUPABASE_KEY">Supabase Anon Key</option>
+                    <option value="NOTION_API_KEY">Notion API Key</option>
+                    <option value="AIRTABLE_API_KEY">Airtable API Key</option>
+                    <option value="PINECONE_API_KEY">Pinecone (Vector DB)</option>
+                    <option value="REDIS_URL">Redis URL</option>
+                </optgroup>
+                <optgroup label="Blockchain">
+                    <option value="ALCHEMY_API_KEY">Alchemy RPC Key</option>
+                    <option value="INFURA_PROJECT_ID">Infura Project ID</option>
+                    <option value="ETHERSCAN_API_KEY">Etherscan API Key</option>
+                </optgroup>
+                <optgroup label="Cloud">
+                    <option value="AWS_ACCESS_KEY_ID">AWS Access Key ID</option>
+                    <option value="AWS_SECRET_ACCESS_KEY">AWS Secret Key</option>
+                    <option value="GCP_SERVICE_KEY">GCP Service Key (JSON)</option>
+                </optgroup>
+                <optgroup label="AI & APIs">
+                    <option value="ANTHROPIC_API_KEY">Anthropic API Key</option>
+                    <option value="OPENAI_API_KEY">OpenAI API Key</option>
+                    <option value="REPLICATE_API_TOKEN">Replicate Token</option>
+                    <option value="SERPAPI_KEY">SerpAPI Key</option>
+                </optgroup>
+                <option value="CUSTOM">⚡ Custom Key=Value</option>
+            </select>
+        </div>
+
+        <div class="sep"></div>
+
+        <h2 class="settings-h">📦 DATA</h2>
+        <button class="btn-export" onclick="exportAllData()">📥 Export All Settings</button>
+        <label class="btn-export" style="margin-top:8px;cursor:pointer;text-align:center;display:block">
+            📤 Import Settings <input type="file" accept=".json" onchange="importAllData(event)" style="display:none">
+        </label>
+        <button class="btn-export btn-danger" onclick="clearAllData()" style="margin-top:8px">🗑️ Clear All Data</button>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/ted-settings.js"></script>{% endblock %}

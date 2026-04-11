@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dash">
+    <!-- ═══ LEFT: CONTROLS ═══ -->
+    <aside class="pane pane-ctrl">
+        <div class="pane-head"><span class="ph-ico">⬡</span>CONTROL</div>
+        <div class="pane-body">
+            <!-- Preset -->
+            <div class="field">
+                <label class="field-label">PRESET</label>
+                <select id="presetSelect" class="field-select"></select>
+            </div>
+            <!-- Model -->
+            <div class="field">
+                <label class="field-label">MODEL</label>
+                <input type="text" id="modelInput" class="field-input" placeholder="anthropic/claude-sonnet-4" spellcheck="false">
+            </div>
+            <!-- Turns -->
+            <div class="field">
+                <label class="field-label">LIFESPAN</label>
+                <div class="range-row">
+                    <input type="range" id="turnsRange" min="5" max="100" value="30" class="field-range">
+                    <span id="turnsVal" class="range-val">30</span>
+                </div>
+            </div>
+            <!-- System prompt -->
+            <div class="field">
+                <label class="field-label">SYSTEM PROMPT <button class="prompt-toggle" id="promptToggle" onclick="togglePrompt()">▼ SHOW</button></label>
+                <textarea id="systemPrompt" class="field-textarea" style="display:none" rows="10" spellcheck="false" placeholder="Write TED's instructions..."></textarea>
+            </div>
+            <!-- Danger -->
+            <div class="field toggle-row">
+                <label class="field-label">DANGER MODE</label>
+                <label class="switch">
+                    <input type="checkbox" id="dangerToggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="toggle-label" id="dangerLabel">OFF</span>
+            </div>
+
+            <button class="btn-wake" id="btnWake" onclick="wakeTed()">
+                <span class="bw-icon">⏻</span> WAKE TED
+            </button>
+            <div class="ctrl-btns">
+                <button class="btn-action btn-pause" id="btnPause" onclick="pauseTed()" disabled>⏸ PAUSE</button>
+                <button class="btn-action btn-kill" id="btnKill" onclick="killTed()" disabled>⏻ KILL</button>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="stats">
+                <div class="st"><span class="st-l">STATUS</span><span class="st-v" id="stStatus">IDLE</span></div>
+                <div class="st"><span class="st-l">CYCLE</span><span class="st-v" id="stCycle">0/30</span></div>
+                <div class="st"><span class="st-l">ACTIONS</span><span class="st-v" id="stActions">0</span></div>
+                <div class="st"><span class="st-l">THOUGHTS</span><span class="st-v" id="stThoughts">0</span></div>
+                <div class="st"><span class="st-l">ERRORS</span><span class="st-v st-err" id="stErrors">0</span></div>
+                <div class="st"><span class="st-l">TOKENS</span><span class="st-v" id="stTokens">0</span></div>
+                <div class="st"><span class="st-l">COST</span><span class="st-v st-cost" id="stCost">$0.0000</span></div>
+            </div>
+
+            <div class="sep"></div>
+            <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+                <span class="progress-pct" id="progPct">0%</span>
+            </div>
+
+            <div class="sep"></div>
+            <button class="btn-export" onclick="exportSession()">📥 EXPORT MARKDOWN</button>
+        </div>
+    </aside>
+
+    <!-- ═══ CENTER: FEED ═══ -->
+    <main class="pane pane-feed">
+        <div class="pane-head feed-head">
+            <div><span class="ph-ico">◉</span>LIVE FEED</div>
+            <div class="feed-filters">
+                <button class="ff active" onclick="filterFeed('')" id="ffAll">ALL</button>
+                <button class="ff" onclick="filterFeed('thought')">MIND</button>
+                <button class="ff" onclick="filterFeed('action')">CMD</button>
+                <button class="ff" onclick="filterFeed('result')">OUT</button>
+                <button class="ff" onclick="filterFeed('error')">ERR</button>
+                <span class="ff-sep">│</span>
+                <button class="ff" onclick="toggleScroll()" id="btnScroll">⇩ AUTO</button>
+            </div>
+        </div>
+        <div class="feed" id="feed">
+            <div class="boot" id="bootScreen">
+                <img src="/static/img/ted-logo.png" class="boot-logo" alt="TED">
+                <p class="boot-title">TERMINAL ENABLED DAEMON</p>
+                <p class="boot-sub">Autonomous Agent Framework v3.0</p>
+                <p class="boot-hint">Select a preset → Configure → Wake TED</p>
+            </div>
+        </div>
+        <!-- Inject -->
+        <div class="inject-bar">
+            <div class="inject-quick">
+                <button class="iq-btn" onclick="quickInject('Try a completely different approach')">🔄 Pivot</button>
+                <button class="iq-btn" onclick="quickInject('Save your work now — write important files to disk')">💾 Save</button>
+                <button class="iq-btn" onclick="quickInject('Be more aggressive and creative')">🔥 Push</button>
+                <button class="iq-btn" onclick="quickInject('Write a summary of everything you have done so far')">📝 Summary</button>
+            </div>
+            <div class="inject-row">
+                <input type="text" id="injectInput" class="inject-input" placeholder="Talk to TED..." spellcheck="false">
+                <button class="inject-send" onclick="sendInject()">SEND</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══ RIGHT: MIND ═══ -->
+    <aside class="pane pane-mind">
+        <div class="pane-head"><span class="ph-ico">◎</span>TED'S MIND</div>
+        <div class="pane-body">
+            <div class="mind-block">
+                <div class="mb-label">LATEST THOUGHT</div>
+                <div class="mb-content" id="mindThought">Waiting for consciousness...</div>
+            </div>
+            <div class="sep"></div>
+            <div class="mind-block">
+                <div class="mb-label">LAST COMMAND</div>
+                <div class="mb-content mb-code" id="mindCmd">—</div>
+            </div>
+            <div class="sep"></div>
+            <div class="mind-block">
+                <div class="mb-label">LAST OUTPUT</div>
+                <div class="mb-content mb-out" id="mindOut">—</div>
+            </div>
+            <div class="sep"></div>
+            <div class="mind-block">
+                <div class="mb-label">ACTIVITY</div>
+                <div class="spark" id="spark"></div>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/ted-dashboard.js"></script>{% endblock %}

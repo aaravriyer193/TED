@@ -1,52 +1,37 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TED — The Experimental Daemon</title>
+<title>TED — Terminal Enabled Daemon</title>
+<link rel="icon" type="image/png" href="/static/img/ted-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Fira+Code:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/ted.css">
 </head>
 <body>
-<!-- CRT flicker overlay -->
 <div class="crt-overlay"></div>
-<!-- Noise grain -->
-<div class="noise"></div>
 
-<!-- ══ TOP BAR ══ -->
 <header class="topbar">
     <div class="topbar-left">
-        <div class="ted-brand">
-            <span class="ted-glyph">◈</span>
-            <span class="ted-name">TED</span>
-            <span class="ted-ver">v2.0</span>
-        </div>
+        <a href="/" class="ted-brand">
+            <img src="/static/img/ted-logo.png" alt="TED" class="ted-logo-img">
+            <span class="ted-ver">v3.1</span>
+        </a>
         <nav class="nav-tabs">
-            <a href="/" class="nav-tab {% if request.path == '/' %}active{% endif %}" data-page="dashboard">
-                <span class="tab-icon">◧</span> DASHBOARD
-            </a>
-            <a href="/terminal" class="nav-tab {% if request.path == '/terminal' %}active{% endif %}" data-page="terminal">
-                <span class="tab-icon">▣</span> TERMINAL
-            </a>
+            <a href="/" class="nav-tab"><span class="tab-ico">◧</span>DASHBOARD</a>
+            <a href="/terminal" class="nav-tab"><span class="tab-ico">▣</span>TERMINAL</a>
+            <a href="/files" class="nav-tab"><span class="tab-ico">📁</span>FILES</a>
+            <a href="/gallery" class="nav-tab"><span class="tab-ico">📓</span>GALLERY</a>
+            <a href="/settings" class="nav-tab"><span class="tab-ico">⚙</span>SETTINGS</a>
         </nav>
     </div>
     <div class="topbar-right">
-        <div class="topbar-stat">
-            <span class="topbar-stat-label">SER</span>
-            <span class="topbar-stat-value" id="hdrSerial">----</span>
-        </div>
-        <div class="topbar-stat">
-            <span class="topbar-stat-label">CYC</span>
-            <span class="topbar-stat-value" id="hdrTurn">0</span>
-        </div>
-        <div class="topbar-stat">
-            <span class="topbar-stat-label">TOK</span>
-            <span class="topbar-stat-value" id="hdrTokens">0</span>
-        </div>
-        <div id="statusBadge" class="status-indicator status-idle">
-            <div class="status-ring"></div>
+        <div class="topbar-cell"><span class="cell-label">SER</span><span class="cell-val" id="hdrSerial">----</span></div>
+        <div class="topbar-cell"><span class="cell-label">CYC</span><span class="cell-val" id="hdrTurn">0</span></div>
+        <div class="topbar-cell"><span class="cell-label">$</span><span class="cell-val" id="hdrCost">0.00</span></div>
+        <div id="statusBadge" class="status-pill idle">
+            <div class="status-dot"></div>
             <span id="statusText">OFFLINE</span>
         </div>
     </div>
@@ -54,7 +39,8 @@
 
 {% block content %}{% endblock %}
 
-<script src="/static/js/ted.js"></script>
+<script src="/static/js/ted-storage.js"></script>
+<script src="/static/js/ted-core.js"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

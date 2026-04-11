@@ -1,28 +1,23 @@
-
 {% extends "base.html" %}
 {% block content %}
-<div class="terminal-page">
-    <div class="term-header">
-        <div class="term-title">
-            <span class="term-prompt">root@ted-sandbox</span>:<span class="term-path">~</span>#
-            <span class="term-cursor">█</span>
+<div class="term-page">
+    <div class="term-bar">
+        <div class="term-prompt-line">
+            <span class="tp-user">root@ted</span>:<span class="tp-path">~</span># <span class="tp-cursor">█</span>
         </div>
-        <div class="term-controls">
-            <button class="term-btn" onclick="termClear()">CLEAR</button>
-            <button class="term-btn" onclick="termToggleWrap()">WRAP</button>
-            <button class="term-btn" id="termAutoBtn" onclick="termToggleAuto()">⇩ AUTO</button>
+        <div class="term-btns">
+            <button class="tb" onclick="termClear()">CLEAR</button>
+            <button class="tb" onclick="termWrap()">WRAP</button>
+            <button class="tb" id="termAutoBtn" onclick="termAuto()">⇩ AUTO</button>
         </div>
     </div>
-    <div class="term-body" id="termBody">
+    <div class="term-out" id="termOut">
         <div class="term-welcome">
-            <span class="t-cyan">TED Terminal v2.0</span>
-            <span class="t-dim">Showing raw command I/O from the sandbox</span>
-            <span class="t-dim">Wake TED from the Dashboard to see output here</span>
+            <span class="tw-cyan">TED Terminal v3.0</span>
+            <span class="tw-dim">Raw command I/O from the sandbox</span>
+            <span class="tw-dim">Wake TED from the Dashboard to see output here</span>
         </div>
     </div>
 </div>
 {% endblock %}
-
-{% block scripts %}
-<script src="/static/js/terminal.js"></script>
-{% endblock %}
+{% block scripts %}<script src="/static/js/ted-terminal.js"></script>{% endblock %}

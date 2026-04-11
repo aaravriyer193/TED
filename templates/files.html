@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="files-page">
+    <div class="files-sidebar">
+        <div class="pane-head"><span class="ph-ico">📁</span>SANDBOX FILES
+            <button class="ff" onclick="refreshFiles()" style="margin-left:auto">⟳ REFRESH</button>
+        </div>
+        <div class="files-tree" id="filesTree">
+            <div class="files-empty">No sandbox active.<br>Wake TED to browse files.</div>
+        </div>
+        <div class="files-actions">
+            <button class="btn-export" onclick="downloadSnapshot()">📦 DOWNLOAD ALL</button>
+        </div>
+    </div>
+    <div class="files-preview">
+        <div class="pane-head"><span class="ph-ico">📄</span>PREVIEW <span id="previewPath" class="preview-path"></span></div>
+        <pre class="preview-content" id="previewContent">Select a file from the tree to preview it.</pre>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/ted-files.js"></script>{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="gallery-page">
+    <div class="gallery-header">
+        <h2 class="settings-h">📓 SESSION GALLERY</h2>
+        <p class="settings-note">Past TED sessions stored on your device. Click to expand.</p>
+    </div>
+    <div class="gallery-actions">
+        <button class="btn-export" onclick="saveCurrentSession()">💾 SAVE CURRENT SESSION</button>
+        <button class="btn-export" onclick="clearGallery()" style="margin-left:8px">🗑️ CLEAR ALL</button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid">
+        <div class="gallery-empty" id="galleryEmpty">No saved sessions yet.<br>Run TED, then click "Save Current Session" to archive it.</div>
+    </div>
+    <!-- Session detail modal -->
+    <div class="session-modal" id="sessionModal" style="display:none">
+        <div class="modal-content">
+            <div class="modal-head">
+                <span id="modalTitle">Session</span>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-meta" id="modalMeta"></div>
+            <div class="modal-diary" id="modalDiary"></div>
+            <div class="modal-logs" id="modalLogs"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/ted-gallery.js"></script>{% endblock %}

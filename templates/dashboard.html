@@ -1,134 +1,86 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="dash">
-    <!-- ═══ LEFT: CONTROLS ═══ -->
     <aside class="pane pane-ctrl">
-        <div class="pane-head"><span class="ph-ico">⬡</span>CONTROL</div>
-        <div class="pane-body">
-            <!-- Preset -->
-            <div class="field">
-                <label class="field-label">PRESET</label>
-                <select id="presetSelect" class="field-select"></select>
-            </div>
-            <!-- Model -->
-            <div class="field">
-                <label class="field-label">MODEL</label>
-                <input type="text" id="modelInput" class="field-input" placeholder="anthropic/claude-sonnet-4" spellcheck="false">
-            </div>
-            <!-- Turns -->
-            <div class="field">
-                <label class="field-label">LIFESPAN</label>
-                <div class="range-row">
-                    <input type="range" id="turnsRange" min="5" max="100" value="30" class="field-range">
-                    <span id="turnsVal" class="range-val">30</span>
-                </div>
-            </div>
-            <!-- System prompt -->
-            <div class="field">
-                <label class="field-label">SYSTEM PROMPT <button class="prompt-toggle" id="promptToggle" onclick="togglePrompt()">▼ SHOW</button></label>
-                <textarea id="systemPrompt" class="field-textarea" style="display:none" rows="10" spellcheck="false" placeholder="Write TED's instructions..."></textarea>
-            </div>
-            <!-- Danger -->
-            <div class="field toggle-row">
-                <label class="field-label">DANGER MODE</label>
-                <label class="switch">
-                    <input type="checkbox" id="dangerToggle">
-                    <span class="slider"></span>
-                </label>
-                <span class="toggle-label" id="dangerLabel">OFF</span>
-            </div>
+        <div class="pane-hd"><i class="ph ph-sliders-horizontal"></i> Control</div>
+        <div class="pane-bd">
+            <div class="fld"><label class="fld-l"><i class="ph ph-star"></i> Preset</label>
+                <select id="presetSelect" class="fld-sel"></select></div>
+            <div class="fld"><label class="fld-l"><i class="ph ph-brain"></i> Model</label>
+                <input type="text" id="modelInput" class="fld-in" placeholder="anthropic/claude-sonnet-4"></div>
+            <div class="fld"><label class="fld-l"><i class="ph ph-heartbeat"></i> Lifespan</label>
+                <div class="rng-row"><input type="range" id="turnsRange" min="5" max="100" value="30" class="fld-rng"><span id="turnsVal" class="rng-v">30</span></div></div>
+            <div class="fld"><label class="fld-l"><i class="ph ph-code"></i> System Prompt <button class="prompt-tog" id="promptTog" onclick="togglePrompt()">▼ Show</button></label>
+                <textarea id="systemPrompt" class="fld-ta" style="display:none" rows="8" placeholder="TED's instructions..."></textarea></div>
+            <div class="fld tog-row"><label class="fld-l"><i class="ph ph-fire"></i> Danger Mode</label>
+                <label class="sw"><input type="checkbox" id="dangerToggle"><span class="sw-sl"></span></label>
+                <span class="tog-lbl" id="dangerLabel">OFF</span></div>
 
-            <button class="btn-wake" id="btnWake" onclick="wakeTed()">
-                <span class="bw-icon">⏻</span> WAKE TED
-            </button>
-            <div class="ctrl-btns">
-                <button class="btn-action btn-pause" id="btnPause" onclick="pauseTed()" disabled>⏸ PAUSE</button>
-                <button class="btn-action btn-kill" id="btnKill" onclick="killTed()" disabled>⏻ KILL</button>
+            <button class="btn-wake" id="btnWake" onclick="wakeTed()"><i class="ph ph-power"></i> Wake TED</button>
+            <div class="ctrl-row">
+                <button class="btn-act btn-pause" id="btnPause" onclick="pauseTed()" disabled><i class="ph ph-pause"></i> Pause</button>
+                <button class="btn-act btn-kill" id="btnKill" onclick="killTed()" disabled><i class="ph ph-skull"></i> Kill</button>
             </div>
-
             <div class="sep"></div>
-
             <div class="stats">
-                <div class="st"><span class="st-l">STATUS</span><span class="st-v" id="stStatus">IDLE</span></div>
-                <div class="st"><span class="st-l">CYCLE</span><span class="st-v" id="stCycle">0/30</span></div>
-                <div class="st"><span class="st-l">ACTIONS</span><span class="st-v" id="stActions">0</span></div>
-                <div class="st"><span class="st-l">THOUGHTS</span><span class="st-v" id="stThoughts">0</span></div>
-                <div class="st"><span class="st-l">ERRORS</span><span class="st-v st-err" id="stErrors">0</span></div>
-                <div class="st"><span class="st-l">TOKENS</span><span class="st-v" id="stTokens">0</span></div>
-                <div class="st"><span class="st-l">COST</span><span class="st-v st-cost" id="stCost">$0.0000</span></div>
+                <div class="st"><span class="st-l"><i class="ph ph-pulse"></i> Status</span><span class="st-v" id="stStatus">IDLE</span></div>
+                <div class="st"><span class="st-l"><i class="ph ph-recycle"></i> Cycle</span><span class="st-v" id="stCycle">0/30</span></div>
+                <div class="st"><span class="st-l"><i class="ph ph-lightning"></i> Actions</span><span class="st-v" id="stActions">0</span></div>
+                <div class="st"><span class="st-l"><i class="ph ph-thought-bubble"></i> Thoughts</span><span class="st-v" id="stThoughts">0</span></div>
+                <div class="st"><span class="st-l"><i class="ph ph-warning"></i> Errors</span><span class="st-v st-err" id="stErrors">0</span></div>
+                <div class="st"><span class="st-l"><i class="ph ph-coins"></i> Cost</span><span class="st-v st-cost" id="stCost">$0.0000</span></div>
             </div>
-
             <div class="sep"></div>
-            <div class="progress-wrap">
-                <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
-                <span class="progress-pct" id="progPct">0%</span>
-            </div>
-
+            <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" id="progFill"></div></div><span class="prog-pct" id="progPct">0%</span></div>
             <div class="sep"></div>
-            <button class="btn-export" onclick="exportSession()">📥 EXPORT MARKDOWN</button>
+            <button class="btn-sec" onclick="exportSession()"><i class="ph ph-download-simple"></i> Export Markdown</button>
+            <a href="/presets/create" class="btn-sec" style="display:block;text-align:center;text-decoration:none;margin-top:6px"><i class="ph ph-plus-circle"></i> Create Preset</a>
         </div>
     </aside>
-
-    <!-- ═══ CENTER: FEED ═══ -->
     <main class="pane pane-feed">
-        <div class="pane-head feed-head">
-            <div><span class="ph-ico">◉</span>LIVE FEED</div>
+        <div class="pane-hd feed-hd">
+            <div><i class="ph ph-broadcast"></i> Live Feed</div>
             <div class="feed-filters">
-                <button class="ff active" onclick="filterFeed('')" id="ffAll">ALL</button>
-                <button class="ff" onclick="filterFeed('thought')">MIND</button>
-                <button class="ff" onclick="filterFeed('action')">CMD</button>
-                <button class="ff" onclick="filterFeed('result')">OUT</button>
-                <button class="ff" onclick="filterFeed('error')">ERR</button>
+                <button class="ff active" onclick="filterFeed('')" id="ffAll">All</button>
+                <button class="ff" onclick="filterFeed('thought')"><i class="ph ph-brain"></i></button>
+                <button class="ff" onclick="filterFeed('action')"><i class="ph ph-terminal"></i></button>
+                <button class="ff" onclick="filterFeed('result')"><i class="ph ph-check-circle"></i></button>
+                <button class="ff" onclick="filterFeed('error')"><i class="ph ph-warning-circle"></i></button>
                 <span class="ff-sep">│</span>
-                <button class="ff" onclick="toggleScroll()" id="btnScroll">⇩ AUTO</button>
+                <button class="ff" onclick="toggleScroll()" id="btnScroll"><i class="ph ph-arrow-line-down"></i></button>
             </div>
         </div>
         <div class="feed" id="feed">
             <div class="boot" id="bootScreen">
                 <img src="/static/img/ted-logo.png" class="boot-logo" alt="TED">
-                <p class="boot-title">TERMINAL ENABLED DAEMON</p>
-                <p class="boot-sub">Autonomous Agent Framework v3.0</p>
-                <p class="boot-hint">Select a preset → Configure → Wake TED</p>
+                <p class="boot-title">Terminal Enabled Daemon</p>
+                <p class="boot-sub">Select a preset → Configure → Wake TED</p>
+                <a href="/onboarding" class="btn-sec" style="margin-top:16px"><i class="ph ph-question"></i> First time? Start here</a>
             </div>
         </div>
-        <!-- Inject -->
         <div class="inject-bar">
-            <div class="inject-quick">
-                <button class="iq-btn" onclick="quickInject('Try a completely different approach')">🔄 Pivot</button>
-                <button class="iq-btn" onclick="quickInject('Save your work now — write important files to disk')">💾 Save</button>
-                <button class="iq-btn" onclick="quickInject('Be more aggressive and creative')">🔥 Push</button>
-                <button class="iq-btn" onclick="quickInject('Write a summary of everything you have done so far')">📝 Summary</button>
+            <div class="iq-row">
+                <button class="iq" onclick="quickInject('Try a completely different approach')"><i class="ph ph-arrows-clockwise"></i> Pivot</button>
+                <button class="iq" onclick="quickInject('Save your work to disk now')"><i class="ph ph-floppy-disk"></i> Save</button>
+                <button class="iq" onclick="quickInject('Be more aggressive and creative')"><i class="ph ph-fire"></i> Push</button>
+                <button class="iq" onclick="quickInject('Write a summary of everything so far')"><i class="ph ph-note-pencil"></i> Summary</button>
             </div>
-            <div class="inject-row">
-                <input type="text" id="injectInput" class="inject-input" placeholder="Talk to TED..." spellcheck="false">
-                <button class="inject-send" onclick="sendInject()">SEND</button>
+            <div class="inj-row">
+                <input type="text" id="injectInput" class="inj-in" placeholder="Talk to TED...">
+                <button class="inj-send" onclick="sendInject()"><i class="ph ph-paper-plane-tilt"></i></button>
             </div>
         </div>
     </main>
-
-    <!-- ═══ RIGHT: MIND ═══ -->
     <aside class="pane pane-mind">
-        <div class="pane-head"><span class="ph-ico">◎</span>TED'S MIND</div>
-        <div class="pane-body">
-            <div class="mind-block">
-                <div class="mb-label">LATEST THOUGHT</div>
-                <div class="mb-content" id="mindThought">Waiting for consciousness...</div>
-            </div>
+        <div class="pane-hd"><i class="ph ph-eye"></i> TED's Mind</div>
+        <div class="pane-bd">
+            <div class="mb"><div class="mb-l"><i class="ph ph-thought-bubble"></i> Latest Thought</div><div class="mb-c" id="mindThought">Waiting for consciousness...</div></div>
             <div class="sep"></div>
-            <div class="mind-block">
-                <div class="mb-label">LAST COMMAND</div>
-                <div class="mb-content mb-code" id="mindCmd">—</div>
-            </div>
+            <div class="mb"><div class="mb-l"><i class="ph ph-terminal"></i> Last Command</div><div class="mb-c mb-code" id="mindCmd">—</div></div>
             <div class="sep"></div>
-            <div class="mind-block">
-                <div class="mb-label">LAST OUTPUT</div>
-                <div class="mb-content mb-out" id="mindOut">—</div>
-            </div>
+            <div class="mb"><div class="mb-l"><i class="ph ph-check-circle"></i> Last Output</div><div class="mb-c mb-out" id="mindOut">—</div></div>
             <div class="sep"></div>
-            <div class="mind-block">
-                <div class="mb-label">ACTIVITY</div>
-                <div class="spark" id="spark"></div>
-            </div>
+            <div class="mb"><div class="mb-l"><i class="ph ph-chart-bar"></i> Activity</div><div class="spark" id="spark"></div></div>
         </div>
     </aside>
 </div>

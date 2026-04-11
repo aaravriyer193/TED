@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-scroll">
+    <div class="page-center">
+        <h2 class="page-h"><i class="ph ph-plus-circle"></i> Create Preset</h2>
+        <p class="page-sub">Design a custom purpose for TED. Saved to the server's presets folder.</p>
+
+        <div class="settings-card">
+            <div class="fld"><label class="fld-l">Preset ID (lowercase, no spaces)</label><input type="text" id="cpId" class="fld-in" placeholder="my_preset"></div>
+            <div class="fld"><label class="fld-l">Display Name</label><input type="text" id="cpName" class="fld-in" placeholder="My Custom Preset"></div>
+            <div class="fld"><label class="fld-l">Icon (emoji)</label><input type="text" id="cpIcon" class="fld-in" placeholder="🚀" maxlength="4"></div>
+            <div class="fld"><label class="fld-l">Description</label><input type="text" id="cpDesc" class="fld-in" placeholder="What does this preset do?"></div>
+            <div class="fld"><label class="fld-l">System Prompt</label>
+                <textarea id="cpPrompt" class="fld-ta" rows="12" placeholder="You are TED-{serial}...&#10;&#10;Use {serial} and {max_turns} as template variables."></textarea>
+            </div>
+            <div class="fld"><label class="fld-l">Suggested Model</label><input type="text" id="cpModel" class="fld-in" value="anthropic/claude-sonnet-4"></div>
+            <div class="fld"><label class="fld-l">Suggested Turns</label><input type="number" id="cpTurns" class="fld-in" value="30" min="5" max="100"></div>
+            <div class="fld tog-row"><label class="fld-l">Default Danger Mode</label>
+                <label class="sw"><input type="checkbox" id="cpDanger"><span class="sw-sl"></span></label></div>
+
+            <button class="btn-big" onclick="savePreset()" style="width:100%"><i class="ph ph-floppy-disk"></i> Save Preset</button>
+            <div id="cpSaved" class="save-ok" style="display:none"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function savePreset() {
+    const data = {
+        id: document.getElementById('cpId').value.trim(),
+        name: document.getElementById('cpName').value.trim(),
+        icon: document.getElementById('cpIcon').value.trim() || '🤖',
+        description: document.getElementById('cpDesc').value.trim(),
+        system_prompt: document.getElementById('cpPrompt').value,
+        suggested_model: document.getElementById('cpModel').value.trim(),
+        suggested_turns: parseInt(document.getElementById('cpTurns').value) || 30,
+        danger_mode: document.getElementById('cpDanger').checked,
+        tags: []
+    };
+    if (!data.id || !data.name) { alert('Need at least an ID and name.'); return; }
+    const r = await fetch('/api/presets/save', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    const d = await r.json();
+    const el = document.getElementById('cpSaved');
+    if (d.ok) { el.innerHTML = '<i class="ph ph-check-circle"></i> Saved! Available in Dashboard preset dropdown.'; el.style.display='block'; el.style.color='var(--green)'; }
+    else { el.textContent = 'Error: ' + (d.error||'Unknown'); el.style.display='block'; el.style.color='var(--red)'; }
+}
+</script>
+{% endblock %}

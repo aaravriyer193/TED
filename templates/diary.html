@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-scroll">
+    <div class="page-center" style="max-width:700px">
+        <h2 class="page-h"><i class="ph ph-book-open-text"></i> TED's Diary</h2>
+        <p class="page-sub">Reflections from TED at the end of each session.</p>
+
+        <div class="diary-current" id="diarySection">
+            <div class="diary-card" id="diaryCard" style="display:none">
+                <div class="diary-hd"><i class="ph ph-pencil-line"></i> Current Session — <span id="diarySerial">TED-????</span></div>
+                <div class="diary-body" id="diaryBody">No diary yet. TED writes this at the end of a session.</div>
+            </div>
+        </div>
+
+        <div class="sep" style="margin:32px 0"></div>
+
+        <h3 class="page-h" style="font-size:18px"><i class="ph ph-brain"></i> TED Memory</h3>
+        <p class="page-sub">Messages passed between TED instances across sessions.</p>
+        <div class="memory-card">
+            <div class="memory-body" id="memoryBody"><em class="dim">No memory yet. TED writes this when it dies, for the next TED to read.</em></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn-sec" onclick="clearMemory()"><i class="ph ph-trash"></i> Clear Memory</button>
+            <button class="btn-sec" onclick="toggleMemoryEnabled()" id="memToggleBtn"><i class="ph ph-pause"></i> Disable</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Load diary from current session
+async function loadDiary() {
+    try {
+        const r = await fetch('/api/status');
+        const d = await r.json();
+        if (d.diary) {
+            document.getElementById('diaryCard').style.display = '';
+            document.getElementById('diarySerial').textContent = 'TED-' + d.serial;
+            document.getElementById('diaryBody').textContent = d.diary;
+        }
+    } catch(e) {}
+}
+function loadMemory() {
+    const mem = TStore.get('ted_memory', '');
+    document.getElementById('memoryBody').innerHTML = mem ? TED.esc(mem) : '<em class="dim">No memory yet.</em>';
+    const enabled = TStore.get('memory_enabled', true);
+    document.getElementById('memToggleBtn').innerHTML = enabled ? '<i class="ph ph-pause"></i> Disable' : '<i class="ph ph-play"></i> Enable';
+}
+function clearMemory() { if(confirm('Clear TED memory?')) { TStore.del('ted_memory'); loadMemory(); } }
+function toggleMemoryEnabled() { const c = TStore.get('memory_enabled',true); TStore.set('memory_enabled',!c); loadMemory(); }
+loadDiary(); loadMemory();
+// Poll for diary updates
+setInterval(loadDiary, 5000);
+</script>
+{% endblock %}

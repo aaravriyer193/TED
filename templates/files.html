@@ -1,20 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="files-page">
-    <div class="files-sidebar">
-        <div class="pane-head"><span class="ph-ico">📁</span>SANDBOX FILES
-            <button class="ff" onclick="refreshFiles()" style="margin-left:auto">⟳ REFRESH</button>
-        </div>
-        <div class="files-tree" id="filesTree">
-            <div class="files-empty">No sandbox active.<br>Wake TED to browse files.</div>
-        </div>
-        <div class="files-actions">
-            <button class="btn-export" onclick="downloadSnapshot()">📦 DOWNLOAD ALL</button>
-        </div>
+    <div class="files-side">
+        <div class="pane-hd"><i class="ph ph-folder-open"></i> Sandbox Files <button class="ff" onclick="refreshFiles()" style="margin-left:auto"><i class="ph ph-arrows-clockwise"></i></button></div>
+        <div class="files-tree" id="filesTree"><div class="files-empty"><i class="ph ph-cloud-slash" style="font-size:32px;opacity:0.3"></i><br>No sandbox active.<br>Wake TED to browse files.</div></div>
+        <div class="files-acts"><button class="btn-sec" onclick="downloadSnapshot()"><i class="ph ph-package"></i> Download All</button></div>
     </div>
-    <div class="files-preview">
-        <div class="pane-head"><span class="ph-ico">📄</span>PREVIEW <span id="previewPath" class="preview-path"></span></div>
-        <pre class="preview-content" id="previewContent">Select a file from the tree to preview it.</pre>
+    <div class="files-prev">
+        <div class="pane-hd"><i class="ph ph-file-text"></i> Preview <span id="prevPath" class="prev-path"></span></div>
+        <pre class="prev-content" id="prevContent">Select a file to preview.</pre>
     </div>
 </div>
 {% endblock %}

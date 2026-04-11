@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-scroll">
+    <div class="page-center" style="max-width:620px">
+        <div style="text-align:center;margin-bottom:32px">
+            <img src="/static/img/ted-logo.png" style="width:80px;margin-bottom:16px;opacity:.8">
+            <h2 class="page-h" style="font-size:24px">Welcome to TED</h2>
+            <p class="page-sub">Let's get you set up in 2 minutes.</p>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="ob-step" id="step1">
+            <div class="ob-num">1</div>
+            <div class="ob-content">
+                <h3 class="ob-h"><i class="ph ph-key"></i> Get Your API Keys</h3>
+                <p class="ob-p">TED needs two free API keys to run. You bring your own — we never store them.</p>
+                <div class="ob-keys">
+                    <div class="ob-key-card">
+                        <div class="ob-key-head">OpenRouter <span class="ob-tag">Powers TED's brain</span></div>
+                        <p class="ob-key-desc">Routes to any LLM (Claude, GPT-4o, Llama, etc.)</p>
+                        <a href="https://openrouter.ai/keys" target="_blank" class="btn-sec" style="margin-top:8px"><i class="ph ph-arrow-square-out"></i> Get Free Key</a>
+                        <input type="password" id="obORKey" class="fld-in" placeholder="sk-or-v1-..." style="margin-top:8px">
+                    </div>
+                    <div class="ob-key-card">
+                        <div class="ob-key-head">E2B <span class="ob-tag">Powers TED's body</span></div>
+                        <p class="ob-key-desc">Linux sandboxes. 100 free hours/month.</p>
+                        <a href="https://e2b.dev/dashboard" target="_blank" class="btn-sec" style="margin-top:8px"><i class="ph ph-arrow-square-out"></i> Get Free Key</a>
+                        <input type="password" id="obE2BKey" class="fld-in" placeholder="e2b_..." style="margin-top:8px">
+                    </div>
+                </div>
+                <button class="btn-big" onclick="saveOnboardingKeys()" style="width:100%;margin-top:16px"><i class="ph ph-floppy-disk"></i> Save Keys & Continue</button>
+                <div id="obKeySaved" class="save-ok" style="display:none"><i class="ph ph-check-circle"></i> Keys saved to your device!</div>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="ob-step" id="step2" style="opacity:0.4;pointer-events:none">
+            <div class="ob-num">2</div>
+            <div class="ob-content">
+                <h3 class="ob-h"><i class="ph ph-star"></i> Choose a Purpose</h3>
+                <p class="ob-p">What should TED do with its life? Pick a preset or go full autonomy.</p>
+                <div class="ob-presets" id="obPresets"></div>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="ob-step" id="step3" style="opacity:0.4;pointer-events:none">
+            <div class="ob-num">3</div>
+            <div class="ob-content">
+                <h3 class="ob-h"><i class="ph ph-rocket-launch"></i> Wake TED</h3>
+                <p class="ob-p">Everything's ready. Head to the Dashboard and press Wake.</p>
+                <a href="/dashboard" class="btn-big" style="width:100%;text-decoration:none;display:flex;justify-content:center"><i class="ph ph-squares-four"></i> Go to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Load existing keys
+const k = TStore.getKeys();
+if (k.openrouter) document.getElementById('obORKey').value = k.openrouter;
+if (k.e2b) document.getElementById('obE2BKey').value = k.e2b;
+if (k.openrouter && k.e2b) { unlockStep(2); unlockStep(3); }
+
+function saveOnboardingKeys() {
+    const or = document.getElementById('obORKey').value.trim();
+    const e2b = document.getElementById('obE2BKey').value.trim();
+    if (!or || !e2b) { alert('Please enter both keys.'); return; }
+    TStore.setKeys(or, e2b);
+    document.getElementById('obKeySaved').style.display = 'block';
+    unlockStep(2); loadPresets();
+}
+
+function unlockStep(n) {
+    const el = document.getElementById('step' + n);
+    if (el) { el.style.opacity = '1'; el.style.pointerEvents = 'auto'; }
+}
+
+async function loadPresets() {
+    const r = await fetch('/api/presets');
+    const presets = await r.json();
+    const grid = document.getElementById('obPresets');
+    grid.innerHTML = '';
+    presets.forEach(p => {
+        const card = document.createElement('button');
+        card.className = 'ob-preset-btn';
+        card.innerHTML = `<span style="font-size:20px">${p.icon}</span><span>${p.name}</span>`;
+        card.onclick = () => {
+            document.querySelectorAll('.ob-preset-btn').forEach(b => b.classList.remove('selected'));
+            card.classList.add('selected');
+            TStore.set('last_preset', p.id);
+            unlockStep(3);
+        };
+        grid.appendChild(card);
+    });
+}
+loadPresets();
+</script>
+{% endblock %}

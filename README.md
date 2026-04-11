@@ -24,7 +24,7 @@
 ## 🚀 Quick Start
 
 ```bash
-git clone https://github.com/yourusername/ted.git
+git clone https://github.com/aaravriyer193/ted.git
 cd ted
 pip install -r requirements.txt
 python app.py

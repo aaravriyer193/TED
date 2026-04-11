@@ -1,28 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="gallery-page">
-    <div class="gallery-header">
-        <h2 class="settings-h">📓 SESSION GALLERY</h2>
-        <p class="settings-note">Past TED sessions stored on your device. Click to expand.</p>
-    </div>
-    <div class="gallery-actions">
-        <button class="btn-export" onclick="saveCurrentSession()">💾 SAVE CURRENT SESSION</button>
-        <button class="btn-export" onclick="clearGallery()" style="margin-left:8px">🗑️ CLEAR ALL</button>
-    </div>
-    <div class="gallery-grid" id="galleryGrid">
-        <div class="gallery-empty" id="galleryEmpty">No saved sessions yet.<br>Run TED, then click "Save Current Session" to archive it.</div>
-    </div>
-    <!-- Session detail modal -->
-    <div class="session-modal" id="sessionModal" style="display:none">
-        <div class="modal-content">
-            <div class="modal-head">
-                <span id="modalTitle">Session</span>
-                <button class="modal-close" onclick="closeModal()">✕</button>
-            </div>
-            <div class="modal-meta" id="modalMeta"></div>
-            <div class="modal-diary" id="modalDiary"></div>
-            <div class="modal-logs" id="modalLogs"></div>
+<div class="page-scroll">
+    <div class="page-center">
+        <h2 class="page-h"><i class="ph ph-notebook"></i> Session Gallery</h2>
+        <p class="page-sub">Past TED sessions stored on your device.</p>
+        <div class="gallery-acts">
+            <button class="btn-sec" onclick="saveCurrentSession()"><i class="ph ph-floppy-disk"></i> Save Current Session</button>
+            <button class="btn-sec btn-danger" onclick="clearGallery()"><i class="ph ph-trash"></i> Clear All</button>
         </div>
+        <div id="galleryGrid" class="gallery-grid">
+            <div class="gallery-empty" id="galleryEmpty"><i class="ph ph-notebook" style="font-size:40px;opacity:0.2"></i><br><br>No saved sessions yet.<br>Run TED, then save the session here.</div>
+        </div>
+    </div>
+</div>
+<div class="modal" id="sessionModal" style="display:none">
+    <div class="modal-box">
+        <div class="modal-hd"><span id="modalTitle">Session</span><button class="modal-x" onclick="closeModal()"><i class="ph ph-x"></i></button></div>
+        <div class="modal-meta" id="modalMeta"></div>
+        <div class="modal-diary" id="modalDiary"></div>
+        <div class="modal-logs" id="modalLogs"></div>
     </div>
 </div>
 {% endblock %}

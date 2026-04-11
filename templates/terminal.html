@@ -2,21 +2,15 @@
 {% block content %}
 <div class="term-page">
     <div class="term-bar">
-        <div class="term-prompt-line">
-            <span class="tp-user">root@ted</span>:<span class="tp-path">~</span># <span class="tp-cursor">█</span>
-        </div>
+        <div class="term-prompt"><span class="tp-u">root@ted</span>:<span class="tp-p">~</span># <span class="tp-cur">█</span></div>
         <div class="term-btns">
-            <button class="tb" onclick="termClear()">CLEAR</button>
-            <button class="tb" onclick="termWrap()">WRAP</button>
-            <button class="tb" id="termAutoBtn" onclick="termAuto()">⇩ AUTO</button>
+            <button class="tb" onclick="termClear()"><i class="ph ph-eraser"></i> Clear</button>
+            <button class="tb" onclick="termWrap()"><i class="ph ph-text-align-left"></i> Wrap</button>
+            <button class="tb" id="termAutoBtn" onclick="termAutoToggle()"><i class="ph ph-arrow-line-down"></i> Auto</button>
         </div>
     </div>
     <div class="term-out" id="termOut">
-        <div class="term-welcome">
-            <span class="tw-cyan">TED Terminal v3.0</span>
-            <span class="tw-dim">Raw command I/O from the sandbox</span>
-            <span class="tw-dim">Wake TED from the Dashboard to see output here</span>
-        </div>
+        <div class="term-welcome"><span class="tw-b">TED Terminal v4.0</span><span class="tw-d">Raw command I/O from the sandbox</span><span class="tw-d">Wake TED from the Dashboard to see output here</span></div>
     </div>
 </div>
 {% endblock %}
